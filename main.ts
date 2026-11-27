@@ -22,14 +22,18 @@
 //
 // Run locally:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ENTRY_FILE = 'entry.png';
 
 function handIn(imageName: string, outDir: string): void {
+  const src = new URL(`./${imageName}`, import.meta.url);
+  if (!existsSync(src) || statSync(src).size === 0) {
+    throw new Error(`${imageName} is missing or empty — cannot hand in a blank image`);
+  }
   mkdirSync(outDir, { recursive: true });
-  copyFileSync(new URL(`./${imageName}`, import.meta.url), join(outDir, imageName));
+  copyFileSync(src, join(outDir, imageName));
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
