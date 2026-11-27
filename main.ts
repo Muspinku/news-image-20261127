@@ -16,10 +16,21 @@
 // write byte-identical files. The image itself is a whole PNG, 1024x1024 and
 // under 1 MiB, within the gate's limits.
 //
+// Parent verification pass (2026-11-27): restructured into a named helper and
+// the output directory is now created if missing; behaviour unchanged — the
+// same entry.png bytes land at the same output path.
+//
 // Run locally:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+const ENTRY_FILE = 'entry.png';
+
+function handIn(imageName: string, outDir: string): void {
+  mkdirSync(outDir, { recursive: true });
+  copyFileSync(new URL(`./${imageName}`, import.meta.url), join(outDir, imageName));
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-copyFileSync(new URL('./entry.png', import.meta.url), join(outDir, 'entry.png'));
+handIn(ENTRY_FILE, outDir);
